@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workout A & B</title>
+<link rel="manifest" href="manifest.json">
+<script src="config.js"></script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#26324a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a gym training card you carry between machines
+   IDEA the printed A/B program card clipped to a gym clipboard, with tick boxes per set
+   PICTURE each exercise's looping demo GIF, large, with its set ticks beside it
+   COLOUR navy #26324a header field, warm paper #f7f5f0 matching the GIFs, orange #e87133 for done sets
+   TYPE Archivo wide 800 for names and numbers, Archivo for text
+   LAYOUT sticky navy bar with A/B switch; cards: GIF left, details right on laptop; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#efece6,#141a26);--card:light-dark(#fff,#1e2636);--ink:light-dark(#1b2232,#eef0f4);--mut:light-dark(#5d6576,#a6aebd);--line:light-dark(#dcd7ce,#2e3850);--navy:#26324a;--acc:#e87133;--accd:light-dark(#b9521c,#ff9a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:12px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,4.5vw,30px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:115%}
+.sub{margin:2px 0 0;color:#c4cbd8;font-size:14px}
+.seg{display:flex;background:#1a2336;border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:#c4cbd8;min-height:44px;min-width:92px;padding:0 16px;border-radius:10px;font-weight:700;font-stretch:112%}
+.seg button[aria-selected=true]{background:#fff;color:var(--navy)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Workout A &amp; B</h1>
+      <p class="sub" id="nextLine">Mon · Wed · Fri, alternating A and B</p>
+    </div>
+    <div class="seg" role="tablist" aria-label="Workout">
+      <button role="tab" id="tab-a" aria-selected="true" data-w="a">Workout A</button>
+      <button role="tab" id="tab-b" aria-selected="false" data-w="b">Workout B</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:18px 0 40px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.rules li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mut)}
+.rules b{color:var(--ink)}
+details.warm{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:16px}
+details.warm summary{list-style:none;display:flex;justify-content:flex-start;align-items:center;gap:12px;padding:14px 18px;min-height:56px;font-weight:700;cursor:pointer}
+details.warm summary::-webkit-details-marker{display:none}
+details.warm summary span{font-weight:500;color:var(--mut);font-size:14px}
+details.warm summary::after{margin-left:auto;content:"+";font-size:24px;line-height:1;color:var(--mut)}
+details.warm[open] summary::after{content:"–"}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;padding:0 18px 18px}
+.wgrid p{margin:8px 0 0;font-size:15px}
+.wgrid img,.card img{display:block;width:100%;height:auto;border-radius:12px;background:#f7f5f0;aspect-ratio:480/410}
+.sync{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 18px;margin-bottom:16px}
+.sync p{margin:0;font-size:15px;display:flex;align-items:center;gap:10px}
+.sync p::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--mut)}
+.sync[data-s=ok] p::before{background:#2f9e5b}
+.sync[data-s=warn] p::before{background:var(--acc)}
+.sync .acts{display:flex;gap:8px;flex-wrap:wrap}
+.sync button,.sync a{border:1.5px solid var(--line);background:transparent;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.sync [hidden]{display:none!important}
+.sync button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+</style>
+
+<style>
+.list{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.card.done{border-color:var(--acc)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:14px;margin-right:8px;vertical-align:2px}
+.card.done .num{background:var(--acc)}
+h2{margin:4px 0 2px;font-size:clamp(21px,3.2vw,26px);line-height:1.1;letter-spacing:-.02em;font-weight:800;font-stretch:110%}
+.note{margin:0;color:var(--mut);font-size:14px}
+.rx{margin:10px 0 6px;font-weight:800;font-stretch:115%;font-size:clamp(28px,5vw,36px);line-height:1;white-space:nowrap}
+.rx small{font-size:15px;font-weight:600;color:var(--mut);font-stretch:100%;margin-left:6px}
+.cues{margin:8px 0 12px;padding-left:18px;font-size:15px}
+.cues li{margin:3px 0}
+.lab{font-size:14px;color:var(--mut);margin:0 0 6px}
+.sets{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.set{width:56px;height:56px;border-radius:16px;border:2px solid var(--line);background:transparent;font-weight:800;font-size:18px;display:grid;place-items:center;transition:background .15s,border-color .15s,transform .15s}
+.set[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;transform:scale(1.04)}
+.wt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wt input{width:110px;font:inherit;font-size:16px;font-weight:700;padding:10px 12px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.wt span{color:var(--mut);font-size:14px}
+@media(max-width:640px){.card{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}}
+</style>
+
+<style>
+.foot{margin-top:20px;display:grid;gap:12px}
+.finish{border:0;background:var(--navy);color:#fff;min-height:56px;border-radius:16px;font-weight:800;font-size:18px;font-stretch:112%}
+:root[data-theme=dark] .finish{background:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .finish{background:var(--acc)}}
+.reset{border:1.5px solid var(--line);background:transparent;min-height:44px;border-radius:14px;font-weight:600;color:var(--mut)}
+.msg{min-height:1.5em;margin:0;text-align:center;color:var(--accd);font-weight:700}
+.pain{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:8px;font-size:15px}
+.pain h3{margin:0 0 6px;font-size:17px}
+.pain p{margin:0}
+</style>
+<main class="wrap">
+  <ul class="rules">
+    <li><b>Weeks 1–2:</b> 2 sets only, light</li>
+    <li><b>Every set:</b> stop 2–3 reps before failure</li>
+    <li><b>Tempo:</b> 1s up, 2s down</li>
+    <li><b>Rest:</b> 90s between sets</li>
+  </ul>
+
+  <div class="sync" id="sync" data-s="idle">
+    <p id="syncTxt">Checking Google Sheets…</p>
+    <div class="acts">
+      <button id="syncBtn" class="pri" hidden>Sign in with Google</button>
+      <a id="sheetLink" href="#" target="_blank" rel="noopener" hidden>Open sheet</a>
+    </div>
+  </div>
+
+  <details class="warm" id="warm">
+    <summary>Warm-up <span>about 8 min</span></summary>
+    <div class="wgrid">
+      <div><img src="gif/01_band_pull_apart.gif" alt="Band pull-apart demo" loading="lazy"><p><b>5 min easy bike or walk</b>, then band pull-apart, 2 × 15</p></div>
+      <div><img src="gif/02_band_external_rotation.gif" alt="Band external rotation demo" loading="lazy"><p>Band external rotation, 2 × 12 each arm</p></div>
+    </div>
+  </details>
+
+  <div class="list" id="list" role="tabpanel" aria-labelledby="tab-a"></div>
+
+  <div class="foot">
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <button class="finish" id="finish">Finish workout</button>
+    <button class="reset" id="reset">Clear ticks</button>
+    <div class="pain">
+      <h3>Pain rule</h3>
+      <p>Muscle burn is fine. Sharp, pinching or deep shoulder-joint pain: stop that exercise. Shoulder worse next morning: drop the weight for a week. If it keeps coming back, see your doctor or a physio.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const W = {
+  a: [
+    {id:'lp', g:'03_leg_press', n:'Leg press', s:3, r:'10–12', c:['Push through heels, don’t lock knees','Lower back stays on the pad']},
+    {id:'row', g:'04_seated_cable_row', n:'Seated cable row', s:3, r:'10–12', note:'Neutral grip, palms facing', c:['Chest up, pull to belly','Squeeze shoulder blades, return slowly']},
+    {id:'cp', g:'05_machine_chest_press', n:'Machine chest press', s:3, r:'10–12', note:'Neutral grip if available', c:['Stop short of locking elbows','Shoulders down, away from ears']},
+    {id:'gb', g:'06_glute_bridge', n:'Glute bridge', s:3, r:'12', c:['Squeeze glutes, pause 1s at top','Don’t arch your lower back']},
+    {id:'db', g:'07_dead_bug', n:'Dead bug', s:3, r:'8', u:'per side', c:['Lower back pressed to the floor','Breathe out as you extend']}
+  ],
+  b: [
+    {id:'lpb', g:'03_leg_press', n:'Leg press, feet high', s:3, r:'10–12', note:'Feet higher and a bit wider on the platform', c:['Go only as deep as feels comfortable','Don’t lock knees']},
+    {id:'pd', g:'08_lat_pulldown', n:'Lat pulldown', s:3, r:'10–15', note:'Close or neutral grip', c:['Pull to upper chest, elbows down','Lower slowly over 3s, pause 1s at chest','Stop short of a full stretch at the top']},
+    {id:'rdl', g:'10_dumbbell_rdl', n:'Dumbbell Romanian deadlift', s:3, r:'10', note:'Start light', c:['Push hips back, back flat, knees soft','Lower until hamstrings stretch']},
+    {id:'fp', g:'11_cable_face_pull', n:'Cable face pull', s:3, r:'15', note:'Rope, light weight', c:['Elbows high and wide','Squeeze upper back, return slowly']},
+    {id:'pp', g:'12_pallof_press', n:'Pallof press', s:3, r:'8', u:'per side', c:['Press out from chest, hold 2–3s','Don’t let the cable twist you']}
+  ]
+};
+
+/* ---------- local state (a convenience copy; the sheet is the real record) ---------- */
+const KEY = 'workoutAB.v1';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+st.ticks = st.ticks || {}; st.wt = st.wt || {}; st.last = st.last || {}; st.q = st.q || [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const $ = id => document.getElementById(id);
+const list = $('list'), msg = $('msg');
+let cur = 'a';
+const fmt = d => new Date(d).toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'});
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const niceDate = t => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t || '').trim());
+  return m ? fmt(new Date(+m[1], +m[2] - 1, +m[3])) : String(t || '');
+};
+
+/* ---------- Google Sheets setup ---------- */
+const CFG = window.WORKOUT_CONFIG || {};
+const CLIENT_ID = String(CFG.CLIENT_ID || '').trim();
+const SHEET_URL = String(CFG.SHEET_URL || '').trim();
+const SHEET_ID = (SHEET_URL.match(/\/d\/([a-zA-Z0-9_-]+)/) || [])[1] || (/^[a-zA-Z0-9_-]{25,}$/.test(SHEET_URL) ? SHEET_URL : '');
+const READY = !!(CLIENT_ID && SHEET_ID);
+const API = 'https://sheets.googleapis.com/v4/spreadsheets/' + SHEET_ID;
+const TAB = 'Log';
+const HEAD = ['Date', 'Workout', 'Exercise', 'Sets done', 'Weight (kg)'];
+const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const token = () => (st.tok && st.tok.exp > Date.now()) ? st.tok.t : null;
+
+// Coming back from Google sign-in: the token arrives in the address after #
+(() => {
+  const h = location.hash.slice(1);
+  if (!/access_token=|error=/.test(h)) return;
+  const p = new URLSearchParams(h);
+  const [nonce, w] = (p.get('state') || '').split('.');
+  if (p.get('access_token') && nonce && nonce === st.nonce) {
+    st.tok = {t: p.get('access_token'), exp: Date.now() + ((+p.get('expires_in') || 3600) - 60) * 1000};
+  } else if (p.get('error')) {
+    st.flash = 'Google sign-in was cancelled.';
+  }
+  if (w === 'a' || w === 'b') st.tab = w;
+  delete st.nonce; save();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+})();
+
+function signIn() {
+  const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  st.nonce = nonce; save();
+  const p = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: redirectUri(),
+    response_type: 'token',
+    scope: 'https://www.googleapis.com/auth/spreadsheets',
+    include_granted_scopes: 'true',
+    state: nonce + '.' + cur
+  });
+  if (st.email) p.set('login_hint', st.email);
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p.toString();
+}
+
+async function api(path, opts = {}) {
+  const t = token();
+  if (!t) throw {code: 'auth'};
+  let r;
+  try {
+    r = await fetch(API + path, {...opts, headers: {Authorization: 'Bearer ' + t, 'Content-Type': 'application/json'}});
+  } catch (e) { throw {code: 'offline'}; }
+  if (r.status === 401) { st.tok = null; save(); throw {code: 'auth'}; }
+  if (!r.ok) {
+    let m = '';
+    try { m = (await r.json()).error.message; } catch (e) {}
+    throw {code: 'http', status: r.status, msg: m};
+  }
+  return r.json();
+}
+const rng = a1 => encodeURIComponent(TAB + '!' + a1);
+
+async function ensureTab() {
+  if (st.tabOk === SHEET_ID) return;
+  const meta = await api('?fields=sheets.properties.title');
+  const has = (meta.sheets || []).some(s => s.properties && s.properties.title === TAB);
+  if (!has) await api(':batchUpdate', {method: 'POST', body: JSON.stringify({requests: [{addSheet: {properties: {title: TAB}}}]})});
+  const v = await api('/values/' + rng('A1:E1'));
+  if (!v.values || !v.values.length) {
+    await api('/values/' + rng('A1:E1') + '?valueInputOption=RAW', {method: 'PUT', body: JSON.stringify({values: [HEAD]})});
+  }
+  st.tabOk = SHEET_ID; save();
+}
+
+async function flush() {
+  if (!st.q.length) return;
+  await ensureTab();
+  const rows = st.q.slice();
+  await api('/values/' + rng('A:E') + ':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS',
+    {method: 'POST', body: JSON.stringify({values: rows})});
+  st.q.splice(0, rows.length); save();
+}
+
+async function pull() {
+  await ensureTab();
+  const v = await api('/values/' + rng('A2:E'));
+  const rows = v.values || [];
+  const byName = {};
+  W.a.concat(W.b).forEach(e => { byName[e.n.toLowerCase()] = e.id; });
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ex : null;
+  const sh = {a: null, b: null, w: null, n: rows.length};
+  rows.forEach(r => {
+    const d = r[0], w = String(r[1] || '').trim().toLowerCase(), n = String(r[2] || '').trim().toLowerCase(), kg = r[4];
+    const id = byName[n];
+    if (id && id !== focused && kg !== undefined && String(kg).trim() !== '') st.wt[id] = String(kg).slice(0, 12);
+    if (w === 'a' || w === 'b') { sh[w] = d; sh.w = w; }
+  });
+  st.sheet = sh; st.syncedAt = Date.now(); save();
+}
+
+let busy = false, lastErr = null;
+async function sync() {
+  if (!READY || busy) { status(); return; }
+  if (!token()) { status(); return; }
+  busy = true; lastErr = null; status();
+  try { await flush(); await pull(); render(); nextLine(); }
+  catch (e) { lastErr = e && e.code ? e : {code: 'http', msg: String(e)}; }
+  busy = false; status();
+}
+
+function status() {
+  const box = $('sync'), txt = $('syncTxt'), btn = $('syncBtn'), link = $('sheetLink');
+  const n = st.q.length;
+  const wait = n ? ' · ' + n + (n === 1 ? ' exercise' : ' exercises') + ' waiting to save' : '';
+  link.hidden = !(READY && /^https:\/\//.test(SHEET_URL));
+  if (!link.hidden) link.href = SHEET_URL;
+  btn.hidden = true; btn.onclick = null;
+  let s = 'idle', t;
+  if (!READY) {
+    t = 'Google Sheets isn’t set up yet: add your Client ID and sheet link in config.js. Workouts save on this phone meanwhile.';
+    s = 'warn';
+  } else if (busy) {
+    t = 'Saving to Google Sheets…';
+  } else if (!token() || (lastErr && lastErr.code === 'auth')) {
+    t = (n ? 'Sign in to save your workout' : 'Sign in to load your weights') + wait;
+    btn.textContent = 'Sign in with Google'; btn.hidden = false; btn.onclick = signIn; s = 'warn';
+  } else if (lastErr && lastErr.code === 'offline') {
+    t = 'Offline' + (wait || '') + '. It will save when you’re back online.'; s = 'warn';
+    btn.textContent = 'Try again'; btn.hidden = false; btn.onclick = sync;
+  } else if (lastErr) {
+    const why = lastErr.status === 403 ? 'no permission for this sheet (signed in with the right Google account?)'
+      : lastErr.status === 404 ? 'sheet not found (check SHEET_URL in config.js)'
+      : (lastErr.status ? lastErr.status + ' ' : '') + (lastErr.msg || 'unknown error');
+    t = 'Couldn’t save: ' + why + wait; s = 'warn';
+    btn.textContent = 'Try again'; btn.hidden = false; btn.onclick = sync;
+  } else {
+    const at = st.syncedAt ? new Date(st.syncedAt).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}) : '';
+    t = 'Saved to Google Sheets' + (at ? ' · ' + at : '') + wait; s = 'ok';
+  }
+  box.dataset.s = s; txt.textContent = t;
+}
+
+/* ---------- page ---------- */
+function nextLine() {
+  const el = $('nextLine');
+  const sh = st.sheet;
+  if (sh && sh.w) {
+    el.textContent = 'Last: ' + sh.w.toUpperCase() + ' on ' + niceDate(sh[sh.w]) + ' · Next: Workout ' + (sh.w === 'a' ? 'B' : 'A');
+    return;
+  }
+  const la = st.last.a || 0, lb = st.last.b || 0;
+  if (!la && !lb) { el.textContent = 'Mon · Wed · Fri, alternating A and B'; return; }
+  const w = la > lb ? 'A' : 'B';
+  el.textContent = 'Last: ' + w + ' on ' + fmt(Math.max(la, lb)) + ' · Next: Workout ' + (w === 'A' ? 'B' : 'A');
+}
+
+function render() {
+  const ex = W[cur];
+  list.setAttribute('aria-labelledby', 'tab-' + cur);
+  list.innerHTML = ex.map((e, i) => {
+    const t = st.ticks[e.id] || [];
+    const done = t.filter(Boolean).length >= e.s;
+    const sets = Array.from({length: e.s}, (_, k) =>
+      `<button class="set" data-ex="${e.id}" data-k="${k}" aria-pressed="${!!t[k]}" aria-label="Set ${k + 1}">${k + 1}</button>`).join('');
+    return `<article class="card${done ? ' done' : ''}" id="c-${e.id}">
+      <img src="gif/${e.g}.gif" alt="${esc(e.n)} demo" loading="${i < 2 ? 'eager' : 'lazy'}" width="480" height="410">
+      <div>
+        <h2><span class="num">${i + 1}</span>${esc(e.n)}</h2>
+        ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
+        <p class="rx">${e.s} × ${esc(e.r)}<small>${e.u ? esc(e.u) : 'reps'}</small></p>
+        <ul class="cues">${e.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="lab">Tap each set when done</p>
+        <div class="sets">${sets}</div>
+        <label class="wt"><input id="w-${e.id}" data-ex="${e.id}" type="text" inputmode="decimal" placeholder="Weight" value="${esc(st.wt[e.id] || '')}"><span>kg</span></label>
+      </div>
+    </article>`;
+  }).join('');
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.w === cur));
+  if (!msg.dataset.keep) msg.textContent = '';
+}
+
+function go(w, push) {
+  cur = w === 'b' ? 'b' : 'a';
+  st.tab = cur; save(); delete msg.dataset.keep; render();
+  if (push) { try { history.replaceState(null, '', '#workout-' + cur); } catch (e) {} }
+  window.scrollTo({top: 0});
+}
+
+document.querySelector('.seg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-w]'); if (b) go(b.dataset.w, true);
+});
+
+list.addEventListener('click', e => {
+  const b = e.target.closest('.set'); if (!b) return;
+  const id = b.dataset.ex, k = +b.dataset.k;
+  const t = st.ticks[id] = st.ticks[id] || [];
+  t[k] = !t[k];
+  b.setAttribute('aria-pressed', !!t[k]);
+  const ex = W[cur].find(x => x.id === id);
+  $('c-' + id).classList.toggle('done', t.filter(Boolean).length >= ex.s);
+  save();
+});
+
+list.addEventListener('input', e => {
+  const i = e.target.closest('input[data-ex]'); if (!i) return;
+  st.wt[i.dataset.ex] = i.value.slice(0, 12); save();
+});
+
+function clearTicks() { W[cur].forEach(e => delete st.ticks[e.id]); save(); render(); }
+
+$('finish').addEventListener('click', () => {
+  const rows = W[cur].map(e => {
+    const n = (st.ticks[e.id] || []).filter(Boolean).length;
+    return n ? [today(), cur.toUpperCase(), e.n, n, st.wt[e.id] || ''] : null;
+  }).filter(Boolean);
+  if (!rows.length) { msg.dataset.keep = 1; msg.textContent = 'Tick at least one set before finishing.'; return; }
+  st.q.push(...rows);
+  st.last[cur] = Date.now();
+  st.sheet = Object.assign({}, st.sheet || {}, {w: cur, [cur]: today()});
+  const done = cur;
+  clearTicks(); nextLine();
+  msg.dataset.keep = 1;
+  msg.textContent = 'Workout ' + done.toUpperCase() + ' done. Next time: Workout ' + (done === 'a' ? 'B' : 'A') + '.';
+  sync();
+});
+$('reset').addEventListener('click', clearTicks);
+
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace('#', '');
+  if (h === 'workout-a' || h === 'workout-b') go(h.slice(-1), false);
+});
+window.addEventListener('online', sync);
+let lastVis = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - lastVis > 60000) { lastVis = Date.now(); sync(); }
+});
+
+const h0 = location.hash.replace('#', '');
+nextLine();
+go(h0 === 'workout-b' ? 'b' : h0 === 'workout-a' ? 'a' : (st.tab || 'a'), false);
+if (st.flash) { msg.dataset.keep = 1; msg.textContent = st.flash; delete st.flash; save(); }
+status();
+sync();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+</body>
+</html>
