@@ -209,7 +209,7 @@ const token = () => (st.tok && st.tok.exp > Date.now()) ? st.tok.t : null;
   if (p.get('access_token') && nonce && nonce === st.nonce) {
     st.tok = {t: p.get('access_token'), exp: Date.now() + ((+p.get('expires_in') || 3600) - 60) * 1000};
   } else if (p.get('error')) {
-    st.flash = 'Google sign-in was cancelled.';
+    st.flash = (st.flash ? st.flash + ' ' : '') + 'Google sign-in was cancelled, so your workout is waiting on this phone.';
   }
   if (w === 'a' || w === 'b') st.tab = w;
   delete st.nonce; save();
@@ -409,6 +409,14 @@ $('finish').addEventListener('click', () => {
   clearTicks(); nextLine();
   msg.dataset.keep = 1;
   msg.textContent = 'Workout ' + done.toUpperCase() + ' done. Next time: Workout ' + (done === 'a' ? 'B' : 'A') + '.';
+  // Sign-in expired: go straight to Google; the workout is already held on the phone
+  // and saves automatically when Google sends you back here.
+  if (READY && !token() && navigator.onLine !== false) {
+    st.flash = msg.textContent; save();
+    $('syncTxt').textContent = 'Opening Google sign-in to save your workout…';
+    signIn();
+    return;
+  }
   sync();
 });
 $('reset').addEventListener('click', clearTicks);
