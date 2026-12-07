@@ -6,9 +6,9 @@
 window.WORKOUT_CONFIG = {
   // From Google Cloud Console > Credentials > OAuth client ID
   // Looks like: 1234567890-abcdefg.apps.googleusercontent.com
-  CLIENT_ID: "",
+  CLIENT_ID: "311713385921-8nvhrvsk7032jdgud6hv4k566tb1ll53.apps.googleusercontent.com",
 
   // The full link to your Google Sheet (copy it from the address bar)
   // Looks like: https://docs.google.com/spreadsheets/d/1AbC.../edit
-  SHEET_URL: ""
+  SHEET_URL: "https://docs.google.com/spreadsheets/d/1Nfqi9xd4RSiJnWR57CYU2m0-UD4GMY83vZglXHjtmCQ/edit"
 };
