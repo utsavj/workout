@@ -100,6 +100,7 @@ h2{margin:4px 0 2px;font-size:clamp(21px,3.2vw,26px);line-height:1.1;letter-spac
 .wt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .wt input{width:110px;font:inherit;font-size:16px;font-weight:700;padding:10px 12px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .wt span{color:var(--mut);font-size:14px}
+.wt .prev{font-weight:600}
 @media(max-width:640px){.card{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}}
 </style>
 
@@ -174,7 +175,7 @@ const W = {
 const KEY = 'workoutAB.v1';
 let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
-st.ticks = st.ticks || {}; st.wt = st.wt || {}; st.last = st.last || {}; st.q = st.q || [];
+st.ticks = st.ticks || {}; st.wt = st.wt || {}; st.inp = st.inp || {}; st.last = st.last || {}; st.q = st.q || [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $ = id => document.getElementById(id);
@@ -359,7 +360,7 @@ function render() {
         <ul class="cues">${e.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="lab">Tap each set when done</p>
         <div class="sets">${sets}</div>
-        <label class="wt"><input id="w-${e.id}" data-ex="${e.id}" type="text" inputmode="decimal" placeholder="Weight" value="${esc(st.wt[e.id] || '')}"><span>kg</span></label>
+        <label class="wt"><input id="w-${e.id}" data-ex="${e.id}" type="text" inputmode="decimal" placeholder="Weight" value="${esc(st.inp[e.id] || '')}"><span>kg</span><span class="prev">Previous: ${esc(st.wt[e.id] || 0)} kg</span></label>
       </div>
     </article>`;
   }).join('');
@@ -395,7 +396,7 @@ list.addEventListener('click', e => {
 
 list.addEventListener('input', e => {
   const i = e.target.closest('input[data-ex]'); if (!i) return;
-  st.wt[i.dataset.ex] = i.value.slice(0, 12); save();
+  st.inp[i.dataset.ex] = i.value.slice(0, 12); save();
 });
 
 function clearTicks() { W[cur].forEach(e => delete st.ticks[e.id]); save(); render(); }
@@ -403,9 +404,16 @@ function clearTicks() { W[cur].forEach(e => delete st.ticks[e.id]); save(); rend
 $('finish').addEventListener('click', () => {
   const rows = W[cur].map(e => {
     const n = (st.ticks[e.id] || []).filter(Boolean).length;
-    return n ? [today(), cur.toUpperCase(), e.n, n, st.wt[e.id] || ''] : null;
+    return n ? [today(), cur.toUpperCase(), e.n, n, (st.inp[e.id] || '').trim()] : null;
   }).filter(Boolean);
   if (!rows.length) { msg.dataset.keep = 1; msg.textContent = 'Tick at least one set before finishing.'; return; }
+  // A blank weight is logged blank (not entered); it never reuses the previous value.
+  // Weights that were entered become the new "previous" hint and the boxes are cleared.
+  W[cur].forEach(e => {
+    const v = (st.inp[e.id] || '').trim();
+    if (v && (st.ticks[e.id] || []).some(Boolean)) st.wt[e.id] = v;
+    delete st.inp[e.id];
+  });
   st.q.push(...rows);
   st.last[cur] = Date.now();
   st.sheet = Object.assign({}, st.sheet || {}, {w: cur, [cur]: today()});
