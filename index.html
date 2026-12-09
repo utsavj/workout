@@ -382,8 +382,12 @@ list.addEventListener('click', e => {
   const b = e.target.closest('.set'); if (!b) return;
   const id = b.dataset.ex, k = +b.dataset.k;
   const t = st.ticks[id] = st.ticks[id] || [];
-  t[k] = !t[k];
-  b.setAttribute('aria-pressed', !!t[k]);
+  // Marking a set also marks every earlier set; unmarking a set also clears the later ones.
+  const on = !t[k];
+  for (let j = 0; j < b.parentNode.children.length; j++) {
+    if (on ? j <= k : j >= k) t[j] = on;
+  }
+  b.parentNode.querySelectorAll('.set').forEach((el, j) => el.setAttribute('aria-pressed', !!t[j]));
   const ex = W[cur].find(x => x.id === id);
   $('c-' + id).classList.toggle('done', t.filter(Boolean).length >= ex.s);
   save();
