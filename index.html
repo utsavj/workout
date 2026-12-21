@@ -25,7 +25,6 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -48,12 +47,11 @@ h1{margin:0;font-size:clamp(22px,4.5vw,30px);line-height:1.05;letter-spacing:-.0
 <header class="top">
   <div class="wrap">
     <div>
-      <h1 id="h1">Shoulder band routine</h1>
+      <h1>Workout A &amp; B</h1>
       <p class="sub" id="nextLine">Mon · Wed · Fri, alternating A and B</p>
     </div>
     <div class="seg" role="tablist" aria-label="Workout">
-      <button role="tab" id="tab-c" aria-selected="true" data-w="c">Bands</button>
-      <button role="tab" id="tab-a" aria-selected="false" data-w="a">Workout A</button>
+      <button role="tab" id="tab-a" aria-selected="true" data-w="a">Workout A</button>
       <button role="tab" id="tab-b" aria-selected="false" data-w="b">Workout B</button>
     </div>
   </div>
@@ -119,14 +117,7 @@ h2{margin:4px 0 2px;font-size:clamp(21px,3.2vw,26px);line-height:1.1;letter-spac
 .pain p{margin:0}
 </style>
 <main class="wrap">
-  <div class="pain" id="doc" style="margin:0 0 16px"><h3>On your doctor’s advice</h3><p>Weighted lifting is paused for now and the routine below uses resistance bands only. The exact exercises, band strength and how often to do them are not set by this app: please confirm them with your doctor or a physio.</p></div>
-  <ul class="rules" id="rulesC">
-    <li><b>Band:</b> light, easy to control</li>
-    <li><b>Reps:</b> slow, 1s out, 3s back</li>
-    <li><b>Effort:</b> stop with 3+ reps left</li>
-    <li><b>Rest:</b> 60s between sets</li>
-  </ul>
-  <ul class="rules" id="rulesA">
+  <ul class="rules">
     <li><b>Weeks 1–2:</b> 2 sets only, light</li>
     <li><b>Every set:</b> stop 2–3 reps before failure</li>
     <li><b>Tempo:</b> 1s up, 2s down</li>
@@ -155,12 +146,7 @@ h2{margin:4px 0 2px;font-size:clamp(21px,3.2vw,26px);line-height:1.1;letter-spac
     <p class="msg" id="msg" aria-live="polite"></p>
     <button class="finish" id="finish">Finish workout</button>
     <button class="reset" id="reset">Clear ticks</button>
-    <button class="reset" id="toggleW" hidden></button>
-    <div class="pain" id="painC">
-      <h3>Pain rule</h3>
-      <p>Mild muscle effort is fine. Sharp, pinching or deep shoulder-joint pain: stop that exercise and tell your doctor or physio. Don’t push through pain to finish a set.</p>
-    </div>
-    <div class="pain" id="painA">
+    <div class="pain">
       <h3>Pain rule</h3>
       <p>Muscle burn is fine. Sharp, pinching or deep shoulder-joint pain: stop that exercise. Shoulder worse next morning: drop the weight for a week. If it keeps coming back, see your doctor or a physio.</p>
     </div>
@@ -170,13 +156,6 @@ h2{margin:4px 0 2px;font-size:clamp(21px,3.2vw,26px);line-height:1.1;letter-spac
 <script>
 {
 const W = {
-  c: [
-    {id:'ber', g:'02_band_external_rotation', n:'Band external rotation', s:2, r:'12–15', u:'each arm', note:'Light band, elbow bent 90°', c:['Elbow pinned to your side, towel roll optional','Rotate forearm outward slowly, return over 3s','Shoulder down and back, no shrugging']},
-    {id:'bir', g:'15_band_internal_rotation', n:'Band internal rotation', s:2, r:'12–15', u:'each arm', note:'Light band, elbow bent 90°', c:['Elbow pinned to your side','Rotate forearm across your belly, return over 3s','Keep your wrist straight']},
-    {id:'bpa', g:'01_band_pull_apart', n:'Band pull-apart', s:2, r:'12–15', note:'Arms at chest height or lower', c:['Pull the band apart, squeeze shoulder blades','Keep ribs down, don’t shrug','Return slowly over 3s']},
-    {id:'brw', g:'16_band_row', n:'Band row', s:2, r:'12–15', note:'Band anchored at chest height', c:['Stand tall, pull elbows back to your ribs','Squeeze shoulder blades together','Return slowly over 3s']},
-    {id:'bfp', g:'17_band_face_pull', n:'Band face pull', s:2, r:'12–15', note:'Band anchored at face height, light', c:['Elbows high and wide','Pull toward your face, squeeze upper back','Stop if it pinches the front of the shoulder']}
-  ],
   a: [
     {id:'lp', g:'03_leg_press', n:'Leg press', s:3, r:'10–12', c:['Push through heels, don’t lock knees','Lower back stays on the pad']},
     {id:'row', g:'04_seated_cable_row', n:'Seated cable row', s:3, r:'10–12', note:'Neutral grip, palms facing', c:['Chest up, pull to belly','Squeeze shoulder blades, return slowly']},
@@ -206,11 +185,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $ = id => document.getElementById(id);
 const list = $('list'), msg = $('msg');
-// Weighted workouts (A and B) are paused on doctor's advice (shoulder pain).
-// To bring them back: set WEIGHTS_PAUSED to false. Logged history is untouched.
-const WEIGHTS_PAUSED = true;
-const showW = () => !WEIGHTS_PAUSED || !!st.showW;
-let cur = 'c';
+let cur = 'a';
 const fmt = d => new Date(d).toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'});
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -242,7 +217,7 @@ const token = () => (st.tok && st.tok.exp > Date.now()) ? st.tok.t : null;
   } else if (p.get('error')) {
     st.flash = (st.flash ? st.flash + ' ' : '') + 'Google sign-in was cancelled, so your workout is waiting on this phone.';
   }
-  if (w === 'a' || w === 'b' || w === 'c') st.tab = w;
+  if (w === 'a' || w === 'b') st.tab = w;
   delete st.nonce; save();
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
 })();
@@ -305,7 +280,7 @@ async function pull() {
   const v = await api('/values/' + rng('A2:E'));
   const rows = v.values || [];
   const byName = {};
-  W.a.concat(W.b, W.c).forEach(e => { byName[e.n.toLowerCase()] = e.id; });
+  W.a.concat(W.b).forEach(e => { byName[e.n.toLowerCase()] = e.id; });
   const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ex : null;
   const sh = {a: null, b: null, w: null, n: rows.length};
   rows.forEach(r => {
@@ -313,7 +288,6 @@ async function pull() {
     const id = byName[n];
     if (id && id !== focused && kg !== undefined && String(kg).trim() !== '') st.wt[id] = String(kg).slice(0, 12);
     if (w === 'a' || w === 'b') { sh[w] = d; sh.w = w; }
-    if (w === 'c') sh.c = d;
   });
   st.sheet = sh; st.syncedAt = Date.now(); save();
 }
@@ -368,7 +342,6 @@ function status() {
 // Which workout is next when you alternate: the opposite of the last one logged
 // (sheet first, this phone's record otherwise). First use starts with A.
 function nextW() {
-  if (!showW()) return 'c';
   const sh = st.sheet;
   let last = sh && sh.w;
   if (!last) {
@@ -380,13 +353,8 @@ function nextW() {
 let picked = false; // the person chose a tab themselves this visit
 const inProgress = w => W[w].some(e => (st.ticks[e.id] || []).some(Boolean) || (st.inp[e.id] || '').trim());
 function nextLine() {
-  document.querySelectorAll('.seg button').forEach(b => b.dataset.next = showW() && b.dataset.w === nextW());
+  document.querySelectorAll('.seg button').forEach(b => b.dataset.next = b.dataset.w === nextW());
   const el = $('nextLine');
-  if (!showW() || cur === 'c') {
-    const sc = st.sheet && st.sheet.c;
-    el.textContent = 'Band shoulder routine' + (sc ? ' · last done ' + niceDate(sc) : '') + ' · weights paused';
-    return;
-  }
   const sh = st.sheet;
   if (sh && sh.w) {
     el.textContent = 'Last: ' + sh.w.toUpperCase() + ' on ' + niceDate(sh[sh.w]) + ' · Next: Workout ' + (sh.w === 'a' ? 'B' : 'A');
@@ -415,7 +383,7 @@ function render() {
         <ul class="cues">${e.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="lab">Tap each set when done</p>
         <div class="sets">${sets}</div>
-        <label class="wt"><input id="w-${e.id}" data-ex="${e.id}" type="text" inputmode="decimal" placeholder="${cur === 'c' ? 'Band' : 'Weight'}" value="${esc(st.inp[e.id] || '')}">${cur === 'c' ? `<span class="prev">Band colour or level${st.wt[e.id] ? ' · previous: ' + esc(st.wt[e.id]) : ''}</span>` : `<span>kg</span><span class="prev">Previous: ${esc(st.wt[e.id] || 0)} kg</span>`}</label>
+        <label class="wt"><input id="w-${e.id}" data-ex="${e.id}" type="text" inputmode="decimal" placeholder="Weight" value="${esc(st.inp[e.id] || '')}"><span>kg</span><span class="prev">Previous: ${esc(st.wt[e.id] || 0)} kg</span></label>
       </div>
     </article>`;
   }).join('');
@@ -424,8 +392,7 @@ function render() {
 }
 
 function go(w, push) {
-  cur = (w === 'a' || w === 'b') && showW() ? w : 'c';
-  applyMode();
+  cur = w === 'b' ? 'b' : 'a';
   st.tab = cur; save(); delete msg.dataset.keep; render();
   if (push) { try { history.replaceState(null, '', '#workout-' + cur); } catch (e) {} }
   window.scrollTo({top: 0});
@@ -472,11 +439,11 @@ $('finish').addEventListener('click', () => {
   });
   st.q.push(...rows);
   st.last[cur] = Date.now();
-  st.sheet = Object.assign({}, st.sheet || {}, cur === 'c' ? {c: today()} : {w: cur, [cur]: today()});
+  st.sheet = Object.assign({}, st.sheet || {}, {w: cur, [cur]: today()});
   const done = cur;
-  clearTicks(); go(nextW(), false); nextLine();
+  clearTicks(); nextLine(); go(nextW(), false);
   msg.dataset.keep = 1;
-  msg.textContent = done === 'c' ? 'Band routine done. Nice work.' : 'Workout ' + done.toUpperCase() + ' done. Next time: Workout ' + (done === 'a' ? 'B' : 'A') + '.';
+  msg.textContent = 'Workout ' + done.toUpperCase() + ' done. Next time: Workout ' + (done === 'a' ? 'B' : 'A') + '.';
   // Sign-in expired: go straight to Google; the workout is already held on the phone
   // and saves automatically when Google sends you back here.
   if (READY && !token() && navigator.onLine !== false) {
@@ -487,27 +454,11 @@ $('finish').addEventListener('click', () => {
   }
   sync();
 });
-function applyMode() {
-  const c = cur === 'c';
-  document.querySelector('.seg').hidden = !showW();
-  $('tab-c').hidden = !showW();
-  $('rulesA').hidden = c; $('rulesC').hidden = !c;
-  $('warm').hidden = c;
-  $('h1').textContent = c ? 'Shoulder band routine' : 'Workout A & B';
-  document.title = $('h1').textContent;
-  $('painA').hidden = c; $('painC').hidden = !c;
-  $('toggleW').hidden = !WEIGHTS_PAUSED;
-  $('toggleW').textContent = st.showW ? 'Hide paused weighted workouts' : 'Show paused weighted workouts (A & B)';
-}
-$('toggleW').addEventListener('click', () => {
-  if (!st.showW && !confirm('Your doctor advised against lifting weights for now. Show the paused weighted workouts anyway?')) return;
-  st.showW = !st.showW; save(); picked = true; go(st.showW ? nextW() : 'c', true); nextLine();
-});
 $('reset').addEventListener('click', clearTicks);
 
 window.addEventListener('hashchange', () => {
   const h = location.hash.replace('#', '');
-  if (/^workout-[abc]$/.test(h)) go(h.slice(-1), false);
+  if (h === 'workout-a' || h === 'workout-b') go(h.slice(-1), false);
 });
 window.addEventListener('online', sync);
 let lastVis = Date.now();
@@ -520,7 +471,7 @@ nextLine();
 {
   // Open on the workout that is next, unless a link names one or the other one is half done.
   const nx = nextW();
-  const start = !showW() ? 'c' : h0 === 'workout-b' ? 'b' : h0 === 'workout-a' ? 'a' : h0 === 'workout-c' ? 'c'
+  const start = h0 === 'workout-b' ? 'b' : h0 === 'workout-a' ? 'a'
     : (st.tab && st.tab !== nx && inProgress(st.tab) && !inProgress(nx)) ? st.tab : nx;
   go(start, false);
 }
