@@ -11,7 +11,8 @@ const SHELL = [
   './gif/10_dumbbell_rdl.gif', './gif/11_cable_face_pull.gif',
   './gif/12_pallof_press.gif', './gif/13_hammer_curl.gif',
   './gif/14_rope_pushdown.gif', './gif/21_cable_lateral_raise.gif',
-  './gif/22_cable_external_rotation.gif', './gif/23_cable_internal_rotation.gif'
+  './gif/22_cable_external_rotation.gif', './gif/23_cable_internal_rotation.gif',
+  './gif/24_cable_front_raise.gif'
 ];
 
 self.addEventListener('install', e => {

@@ -162,6 +162,7 @@ const W = {
     {id:'lcp', g:'20_lying_chest_press', n:'Lying chest press', s:3, r:'10–12', note:'Plate-loaded machine. Try the empty arms first, then add 2.5–5 kg per side', c:['Handles in line with mid-chest','Shoulder blades pinned back, elbows about 45° from your torso','Lower over 2–3s, stop at chest level']},
     {id:'rp', g:'14_rope_pushdown', n:'Cable rope pushdown', s:3, r:'12–15', note:'Rope, light weight', c:['Elbows pinned to your sides','Push down until arms are straight, return slowly']},
     {id:'clr', g:'21_cable_lateral_raise', n:'Cable lateral raise', s:2, r:'12', u:'per arm', note:'One arm at a time, low pulley, lightest plate. If 12 clean reps is too hard, use a 1–2 kg dumbbell', c:['Stand side-on, working arm farthest from the machine, cable across your front','Soft elbow, raise slightly in front of you, stop just below shoulder height','Lower over 2–3s, no leaning or swinging']},
+    {id:'cer', g:'22_cable_external_rotation', n:'Cable external rotation', s:2, r:'12–15', u:'per arm', note:'One arm at a time, pulley at elbow height, lightest plate', c:['Stand side-on, working arm farthest from the machine','Elbow pinned to your side, bent 90°, rotate forearm outward','Return over 3s, no shrugging, stop if it hurts']},
     {id:'gb', g:'06_glute_bridge', n:'Glute bridge', s:3, r:'12', c:['Squeeze glutes, pause 1s at top','Don’t arch your lower back']},
     {id:'db', g:'07_dead_bug', n:'Dead bug', s:3, r:'8', u:'per side', c:['Lower back pressed to the floor','Breathe out as you extend']}
   ],
@@ -171,7 +172,8 @@ const W = {
     {id:'hc', g:'13_hammer_curl', n:'Dumbbell hammer curl', s:3, r:'10–12', note:'Palms facing each other, light weight', c:['Elbows stay at your sides','Lower slowly over 2s, no swinging']},
     {id:'rdl', g:'10_dumbbell_rdl', n:'Dumbbell Romanian deadlift', s:3, r:'10', note:'Start light', c:['Push hips back, back flat, knees soft','Lower until hamstrings stretch']},
     {id:'fp', g:'11_cable_face_pull', n:'Cable face pull', s:3, r:'15', note:'Rope, light weight', c:['Elbows high and wide','Squeeze upper back, return slowly']},
-    {id:'cer', g:'22_cable_external_rotation', n:'Cable external rotation', s:2, r:'12–15', u:'per arm', note:'One arm at a time, pulley at elbow height, lightest plate', c:['Stand side-on, working arm farthest from the machine','Elbow pinned to your side, bent 90°, rotate forearm outward','Return over 3s, no shrugging, stop if it hurts']},
+    {id:'clrb', g:'21_cable_lateral_raise', n:'Cable lateral raise', s:2, r:'12', u:'per arm', note:'One arm at a time, low pulley, lightest plate. If 12 clean reps is too hard, use a 1–2 kg dumbbell', c:['Stand side-on, working arm farthest from the machine, cable across your front','Soft elbow, raise slightly in front of you, stop just below shoulder height','Lower over 2–3s, no leaning or swinging']},
+    {id:'cfr', g:'24_cable_front_raise', n:'Cable front raise', s:2, r:'12', u:'per arm', note:'One arm at a time, low pulley behind you, lightest plate', c:['Face away from the machine, handle at your side','Soft elbow, raise forward, stop below shoulder height','Lower over 2–3s, no leaning back, stop if it hurts']},
     {id:'cir', g:'23_cable_internal_rotation', n:'Cable internal rotation', s:2, r:'12–15', u:'per arm', note:'One arm at a time, pulley at elbow height, lightest plate', c:['Stand side-on, working arm nearest the machine','Elbow pinned to your side, bent 90°, rotate forearm to your belly','Return over 3s, wrist straight, stop if it hurts']},
     {id:'pp', g:'12_pallof_press', n:'Pallof press', s:3, r:'8', u:'per side', c:['Press out from chest, hold 2–3s','Don’t let the cable twist you']}
   ]
@@ -281,13 +283,13 @@ async function pull() {
   const v = await api('/values/' + rng('A2:E'));
   const rows = v.values || [];
   const byName = {};
-  W.a.concat(W.b).forEach(e => { byName[e.n.toLowerCase()] = e.id; });
+  // An exercise that is in both workouts has one id per workout and shares its weight
+  W.a.concat(W.b).forEach(e => { (byName[e.n.toLowerCase()] ||= []).push(e.id); });
   const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ex : null;
   const sh = {a: null, b: null, w: null, n: rows.length};
   rows.forEach(r => {
     const d = r[0], w = String(r[1] || '').trim().toLowerCase(), n = String(r[2] || '').trim().toLowerCase(), kg = r[4];
-    const id = byName[n];
-    if (id && id !== focused && kg !== undefined && String(kg).trim() !== '') st.wt[id] = String(kg).slice(0, 12);
+    if (kg !== undefined && String(kg).trim() !== '') (byName[n] || []).forEach(id => { if (id !== focused) st.wt[id] = String(kg).slice(0, 12); });
     if (w === 'a' || w === 'b') { sh[w] = d; sh.w = w; }
   });
   st.sheet = sh; st.syncedAt = Date.now(); save();
@@ -435,7 +437,7 @@ $('finish').addEventListener('click', () => {
   // Weights that were entered become the new "previous" hint and the boxes are cleared.
   W[cur].forEach(e => {
     const v = (st.inp[e.id] || '').trim();
-    if (v && (st.ticks[e.id] || []).some(Boolean)) st.wt[e.id] = v;
+    if (v && (st.ticks[e.id] || []).some(Boolean)) W.a.concat(W.b).forEach(x => { if (x.n === e.n) st.wt[x.id] = v; });
     delete st.inp[e.id];
   });
   st.q.push(...rows);
