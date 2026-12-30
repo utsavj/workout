@@ -1,6 +1,6 @@
 // Offline support: keeps the app and GIFs on the phone so it opens without internet.
 // Google sign-in and Sheets requests always go to the network and are never cached.
-const CACHE = 'workout-v13';
+const CACHE = 'workout-v14';
 const SHELL = [
   './', './index.html', './config.js', './manifest.json',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
@@ -13,7 +13,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -50,9 +50,10 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Page, config and scripts: try the network so your edits show, fall back to the saved copy
+  // Page, config and scripts: try the network so your edits show, fall back to the saved copy.
+  // no-cache checks with the server each time; GitHub Pages otherwise lets the browser reuse a page for 10 minutes.
   e.respondWith(
-    fetch(req).then(r => {
+    fetch(req, {cache: 'no-cache'}).then(r => {
       const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html')))
   );
