@@ -1,6 +1,6 @@
 // Offline support: keeps the app and GIFs on the phone so it opens without internet.
 // Google sign-in and Sheets requests always go to the network and are never cached.
-const CACHE = 'workout-v14';
+const CACHE = 'workout-v15';
 const SHELL = [
   './', './index.html', './config.js', './manifest.json',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png',
@@ -8,7 +8,7 @@ const SHELL = [
   './gif/03_leg_press.gif', './gif/04_seated_cable_row.gif',
   './gif/20_lying_chest_press.gif', './gif/07_dead_bug.gif',
   './gif/08_lat_pulldown.gif', './gif/10_dumbbell_rdl.gif',
-  './gif/11_cable_face_pull.gif', './gif/12_pallof_press.gif',
+  './gif/11_cable_face_pull.gif', './gif/26_suitcase_carry.gif',
   './gif/25_dumbbell_lateral_raise.gif', './gif/22_cable_external_rotation.gif'
 ];
 
